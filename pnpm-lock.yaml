@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@ncptsp/core':
-        specifier: file:../NCPTSP/ncptsp/packages/ncptsp-core
-        version: file:../NCPTSP/ncptsp/packages/ncptsp-core
+        specifier: file:packages/core
+        version: file:packages/core
       '@nestjs/common':
         specifier: ^11.0.17
         version: 11.1.28(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -659,8 +659,8 @@ packages:
     resolution: {integrity: sha512-xJIPs+bYuc9ASBl+cvGsKbGrJmS6fAKaSZCnT0lhahT5rhA2VVy9/EcIgd2JhtEuFOJNx7UHNn/qiTPTY4nrQw==}
     engines: {node: '>= 10'}
 
-  '@ncptsp/core@file:../NCPTSP/ncptsp/packages/ncptsp-core':
-    resolution: {directory: ../NCPTSP/ncptsp/packages/ncptsp-core, type: directory}
+  '@ncptsp/core@file:packages/core':
+    resolution: {directory: packages/core, type: directory}
 
   '@nestjs/cli@11.0.24':
     resolution: {integrity: sha512-aIHxQLSYtXShifA3zwWIeznEsZnNa3Iz2QRykFj+sl9IcbERBHr5nH87FRgywM+He3NxoF5WazHfR8FsmVeWxw==}
@@ -3349,14 +3349,7 @@ snapshots:
       '@napi-rs/nice-win32-x64-msvc': 1.1.1
     optional: true
 
-  '@ncptsp/core@file:../NCPTSP/ncptsp/packages/ncptsp-core':
-    dependencies:
-      '@supabase/supabase-js': 2.119.2
-      cloudinary: 2.11.0
-      server-only: 0.0.1
-      xlsx: 0.18.5
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
+  '@ncptsp/core@file:packages/core': {}
 
   '@nestjs/cli@11.0.24(@swc/cli@0.6.0(@swc/core@1.15.46)(chokidar@4.0.3)(supports-color@8.1.1))(@swc/core@1.15.46)(@types/node@22.20.1)(esbuild@0.25.12)(prettier@3.9.6)(uglify-js@3.19.3)':
     dependencies:

@@ -1,0 +1,17 @@
+{
+  "name": "@ncptsp/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vendor dist từ ncptsp/packages/ncptsp-core. Rebuild: pnpm run build:core (có sibling) hoặc pnpm run sync:core từ ncptsp.",
+  "main": "dist/sync-bundle.cjs",
+  "exports": {
+    ".": "./dist/sync-bundle.cjs",
+    "./sync": "./dist/sync-bundle.cjs",
+    "./sync/auth": "./dist/sync-auth.cjs",
+    "./spu-summary": "./dist/spu-summary-bundle.cjs",
+    "./videos": "./dist/videos-bundle.cjs"
+  },
+  "files": [
+    "dist/*.cjs"
+  ]
+}

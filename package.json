@@ -5,7 +5,7 @@
   "description": "Nest API + worker cho fb-traffic (ncptsp)",
   "license": "MIT",
   "scripts": {
-    "build:core": "node ../NCPTSP/ncptsp/packages/ncptsp-core/build.mjs && node ../NCPTSP/ncptsp/packages/ncptsp-core/build-auth.mjs && node ../NCPTSP/ncptsp/packages/ncptsp-core/build-spu-summary.mjs && node ../NCPTSP/ncptsp/packages/ncptsp-core/build-videos.mjs",
+    "build:core": "node scripts/sync-core.mjs",
     "prebuild": "pnpm run build:core",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\"",
@@ -19,7 +19,7 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@ncptsp/core": "file:../NCPTSP/ncptsp/packages/ncptsp-core",
+    "@ncptsp/core": "file:packages/core",
     "@nestjs/common": "^11.0.17",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.0.1",

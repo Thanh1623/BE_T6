@@ -2,23 +2,23 @@
 
 Backend NestJS cho **fb-traffic** (repo Next: `../NCPTSP/ncptsp`).
 
-## Worker cron (Phase 1–3)
+## Worker cron (Phase 1–3.5)
 
 - `GET /api/health` — health check
 - `GET /api/cron/sync` — mirror Next `src/app/api/cron/sync`
 - `GET /api/cron/spu-summary` — mirror Next `src/app/api/cron/spu-summary` (`wait`, `ifchanged`, `check=1/2/3`, `video=inc|full`, `lines=refresh`)
 - `GET /api/cron/videos` — mirror Next `src/app/api/cron/videos` (`wait=1`)
 
-Tất cả cron: Bearer `CRON_SECRET`. Logic: bundle `@ncptsp/core` (`ncptsp/packages/ncptsp-core`).
+Tất cả cron: Bearer `CRON_SECRET`. Logic: `@ncptsp/core` = `packages/core` (vendor `dist/*.cjs` từ `ncptsp/packages/ncptsp-core`).
 
 Sau job, `bust`/`bustSoft` trong lib POST `APP_URL/api/internal/revalidate` (Next xoá cache). **GitHub Actions prod** gọi `WORKER_URL` (Nest). Next `/api/cron/*` trả 410 khi `CRON_ON_WORKER=1`.
 
 ## Chạy local
 
 ```bash
-# 1. Bundle lib sync (hoặc `pnpm run build:core`)
+# 1. Bundle (có sibling Next → rebuild + copy; không thì dùng dist đã commit)
 pnpm run build:core
-# hoặc từ ncptsp: cd ../NCPTSP/ncptsp && pnpm run build:core
+# hoặc từ ncptsp: pnpm run sync:core
 
 # 2. Env
 cp .env.example .env
@@ -40,6 +40,8 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3001/api/cron/vide
 curl -H "Authorization: Bearer $CRON_SECRET" \
   "http://localhost:3001/api/cron/spu-summary?ifchanged=1"
 ```
+
+Sau khi sửa `ncptsp/src/lib` hoặc shim: `cd ncptsp && pnpm run sync:core` rồi commit `BE_T6/packages/core/dist/*.cjs`.
 
 ## Cutover prod
 

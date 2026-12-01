@@ -226,6 +226,10 @@ PublishScripts/
 **/[Pp]ackages/*
 # except build/, which is used as an MSBuild target.
 !**/[Pp]ackages/build/
+# NCPTSP vendor (template trên ignore mọi thư mục packages)
+!/packages/
+!/packages/core/
+!/packages/core/**
 # Uncomment if necessary however generally it will be regenerated when needed
 #!**/[Pp]ackages/repositories.config
 # NuGet v3's project.json files produces more ignorable files
@@ -400,6 +404,8 @@ Temporary Items
 .claude/
 .windsurf/
 dist
+!/packages/core/dist/
+!/packages/core/dist/*.cjs
 .webpack
 .serverless/**/*.zip
 
