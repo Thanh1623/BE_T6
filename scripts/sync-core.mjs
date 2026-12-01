@@ -8,12 +8,14 @@ const FILES = [
   "sync-auth.cjs",
   "spu-summary-bundle.cjs",
   "videos-bundle.cjs",
+  "tasks-bundle.cjs",
 ];
 const BUILD = [
   "build.mjs",
   "build-auth.mjs",
   "build-spu-summary.mjs",
   "build-videos.mjs",
+  "build-tasks.mjs",
 ];
 
 const beRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -38,6 +40,14 @@ function copyFrom(srcDist) {
       throw new Error(`Thiếu ${src}`);
     }
     cpSync(src, path.join(destDir, f));
+  }
+  // pnpm `file:packages/core` copies dist — keep node_modules in sync after rebuild
+  const nm = path.join(beRoot, "node_modules/@ncptsp/core/dist");
+  if (existsSync(path.dirname(nm))) {
+    mkdirSync(nm, { recursive: true });
+    for (const f of FILES) {
+      cpSync(path.join(destDir, f), path.join(nm, f));
+    }
   }
 }
 

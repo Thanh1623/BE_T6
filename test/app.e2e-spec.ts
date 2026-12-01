@@ -6,6 +6,8 @@ import type { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { AuthService } from '../src/auth/services/auth.service';
 import type { CurrentUser } from '../src/auth/interfaces/current-user.interface';
+import { TasksService } from '../src/ncptsp/tasks/tasks.service';
+import type { TasksPayload } from '../src/ncptsp/tasks/tasks.types';
 
 const adminUser: CurrentUser = {
   id: 'u-admin',
@@ -24,6 +26,8 @@ const mediaUser: CurrentUser = {
   full_name: 'Media',
   role: 'media',
 };
+
+const emptyQueue: TasksPayload = { groups: [], total: 0 };
 
 function errorMessage(body: unknown): string {
   if (!body || typeof body !== 'object' || !('message' in body)) return '';
@@ -45,6 +49,10 @@ describe('Phase 4 auth (e2e)', () => {
           if (token === 'media-token') return Promise.resolve(mediaUser);
           return Promise.resolve(null);
         },
+      })
+      .overrideProvider(TasksService)
+      .useValue({
+        queueFor: (): Promise<TasksPayload> => Promise.resolve(emptyQueue),
       })
       .compile();
 
@@ -114,5 +122,22 @@ describe('Phase 4 auth (e2e)', () => {
       .set('Authorization', 'Bearer admin-token')
       .expect(200)
       .expect(adminUser);
+  });
+
+  it('GET /api/tasks without token → 401', () => {
+    return request(server)
+      .get('/api/tasks')
+      .expect(401)
+      .expect((res) => {
+        expect(errorMessage(res.body)).toBe('Chưa đăng nhập');
+      });
+  });
+
+  it('GET /api/tasks as media → empty queue payload', () => {
+    return request(server)
+      .get('/api/tasks')
+      .set('Authorization', 'Bearer media-token')
+      .expect(200)
+      .expect(emptyQueue);
   });
 });

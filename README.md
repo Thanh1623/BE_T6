@@ -35,6 +35,32 @@ curl -H "Authorization: Bearer $ACCESS_TOKEN" http://localhost:3001/api/me/admin
 
 Ma trận roles: `src/auth/constants/access-matrix.ts` (cùng mảng roles với Next). Predicate `canApprove` / `isRndEditor` / `canSeeProfit` ở `src/auth/rules/session.rules.ts` — dùng trong service, không nhét vào `RolesGuard`.
 
+## Tasks REST (Phase 5)
+
+Mẫu module: `GET /api/tasks` mirror trang Next `/tasks` (`myQueue` trong `@ncptsp/core/tasks`). Mọi user active. Controller mỏng — không đổi quy tắc.
+
+```bash
+curl -H "Authorization: Bearer $ACCESS_TOKEN" http://localhost:3001/api/tasks
+```
+
+Next (`.env.local`, mặc định tắt):
+
+```
+NEST_API_URL=http://localhost:3001
+USE_NEST_TASKS=1
+```
+
+Cùng flag cho trang `/tasks` và badge sidebar. So JSON:
+
+```bash
+# từ ncptsp, Nest đang chạy :3001
+pnpm run tasks:parity
+```
+
+Hoặc mở `/tasks?check=1` khi đã đăng nhập. Prod chỉ bật `USE_NEST_TASKS` khi script `ok`.
+
+**DoD Phase 5:** `GET /api/tasks` + flag + `tasks:parity` ≥ 2 vai trò. Cron không đổi. **Phase 6:** `spu` / `kpi` / `team` — BFF theo trang, `?check=2`, flag từng route.
+
 ## Worker cron (Phase 1–3.5)
 
 - `GET /api/health` — health check
