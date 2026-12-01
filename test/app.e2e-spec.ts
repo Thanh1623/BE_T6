@@ -6,8 +6,14 @@ import type { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { AuthService } from '../src/auth/services/auth.service';
 import type { CurrentUser } from '../src/auth/interfaces/current-user.interface';
+import { KpiService } from '../src/ncptsp/kpi/kpi.service';
+import type { KpiPagePayload } from '../src/ncptsp/kpi/kpi.types';
+import { SpuService } from '../src/ncptsp/spu/spu.service';
+import type { SpuPagePayload } from '../src/ncptsp/spu/spu.types';
 import { TasksService } from '../src/ncptsp/tasks/tasks.service';
 import type { TasksPayload } from '../src/ncptsp/tasks/tasks.types';
+import { TeamService } from '../src/ncptsp/team/team.service';
+import type { TeamPagePayload } from '../src/ncptsp/team/team.types';
 
 const adminUser: CurrentUser = {
   id: 'u-admin',
@@ -28,6 +34,9 @@ const mediaUser: CurrentUser = {
 };
 
 const emptyQueue: TasksPayload = { groups: [], total: 0 };
+const emptySpu: SpuPagePayload = { q: '' };
+const emptyKpi: KpiPagePayload = { tab: 'data' };
+const emptyTeam: TeamPagePayload = { tab: 'pages' };
 
 function errorMessage(body: unknown): string {
   if (!body || typeof body !== 'object' || !('message' in body)) return '';
@@ -53,6 +62,18 @@ describe('Phase 4 auth (e2e)', () => {
       .overrideProvider(TasksService)
       .useValue({
         queueFor: (): Promise<TasksPayload> => Promise.resolve(emptyQueue),
+      })
+      .overrideProvider(SpuService)
+      .useValue({
+        pageFor: (): Promise<SpuPagePayload> => Promise.resolve(emptySpu),
+      })
+      .overrideProvider(KpiService)
+      .useValue({
+        pageFor: (): Promise<KpiPagePayload> => Promise.resolve(emptyKpi),
+      })
+      .overrideProvider(TeamService)
+      .useValue({
+        pageFor: (): Promise<TeamPagePayload> => Promise.resolve(emptyTeam),
       })
       .compile();
 
@@ -139,5 +160,52 @@ describe('Phase 4 auth (e2e)', () => {
       .set('Authorization', 'Bearer media-token')
       .expect(200)
       .expect(emptyQueue);
+  });
+
+  it('GET /api/spu without token → 401', () => {
+    return request(server)
+      .get('/api/spu')
+      .expect(401)
+      .expect((res) => {
+        expect(errorMessage(res.body)).toBe('Chưa đăng nhập');
+      });
+  });
+
+  it('GET /api/spu as media → 200', () => {
+    return request(server)
+      .get('/api/spu')
+      .set('Authorization', 'Bearer media-token')
+      .expect(200)
+      .expect(emptySpu);
+  });
+
+  it('GET /api/kpi as media → 403', () => {
+    return request(server)
+      .get('/api/kpi')
+      .set('Authorization', 'Bearer media-token')
+      .expect(403);
+  });
+
+  it('GET /api/kpi as admin → 200', () => {
+    return request(server)
+      .get('/api/kpi')
+      .set('Authorization', 'Bearer admin-token')
+      .expect(200)
+      .expect(emptyKpi);
+  });
+
+  it('GET /api/team as media → 403', () => {
+    return request(server)
+      .get('/api/team')
+      .set('Authorization', 'Bearer media-token')
+      .expect(403);
+  });
+
+  it('GET /api/team as admin → 200', () => {
+    return request(server)
+      .get('/api/team')
+      .set('Authorization', 'Bearer admin-token')
+      .expect(200)
+      .expect(emptyTeam);
   });
 });

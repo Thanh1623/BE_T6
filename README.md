@@ -59,7 +59,28 @@ pnpm run tasks:parity
 
 Hoặc mở `/tasks?check=1` khi đã đăng nhập. Prod chỉ bật `USE_NEST_TASKS` khi script `ok`.
 
-**DoD Phase 5:** `GET /api/tasks` + flag + `tasks:parity` ≥ 2 vai trò. Cron không đổi. **Phase 6:** `spu` / `kpi` / `team` — BFF theo trang, `?check=2`, flag từng route.
+**DoD Phase 5:** `GET /api/tasks` + flag + `tasks:parity` ≥ 2 vai trò. Cron không đổi.
+
+## Page BFF (Phase 6)
+
+Một `GET` / trang, cùng searchParams với URL Next. Mutation (nhập file, save KPI, gán Page) vẫn ở Next.
+
+| Trang | Nest | Roles | Flag (mặc định tắt) |
+|---|---|---|---|
+| `/spu` | `GET /api/spu` | admin, rnd, media | `USE_NEST_SPU=1` |
+| `/kpi` | `GET /api/kpi` | admin, rnd | `USE_NEST_KPI=1` |
+| `/team` | `GET /api/team` | admin, rnd | `USE_NEST_TEAM=1` |
+
+```bash
+# từ ncptsp, Nest đang chạy :3001
+pnpm run spu:parity
+pnpm run kpi:parity
+pnpm run team:parity
+```
+
+Hoặc mở `/spu?check=2` / `/kpi?check=2` / `/team?check=2` khi đã đăng nhập. Prod bật **từng** flag khi script `ok`. Cron `?check=2` (SQL ↔ legacy) không đổi.
+
+**DoD Phase 6:** 3 GET BFF + 3 flag + 3 script parity ≥ 2 vai trò. GET không ghi. Cron / tasks không đổi.
 
 ## Worker cron (Phase 1–3.5)
 

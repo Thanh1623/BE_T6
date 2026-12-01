@@ -10,7 +10,10 @@
     "./sync/auth": "./dist/sync-auth.cjs",
     "./spu-summary": "./dist/spu-summary-bundle.cjs",
     "./videos": "./dist/videos-bundle.cjs",
-    "./tasks": "./dist/tasks-bundle.cjs"
+    "./tasks": "./dist/tasks-bundle.cjs",
+    "./spu": "./dist/spu-bundle.cjs",
+    "./kpi": "./dist/kpi-bundle.cjs",
+    "./team": "./dist/team-bundle.cjs"
   },
   "files": [
     "dist/*.cjs"

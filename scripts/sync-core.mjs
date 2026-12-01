@@ -9,6 +9,9 @@ const FILES = [
   "spu-summary-bundle.cjs",
   "videos-bundle.cjs",
   "tasks-bundle.cjs",
+  "spu-bundle.cjs",
+  "kpi-bundle.cjs",
+  "team-bundle.cjs",
 ];
 const BUILD = [
   "build.mjs",
@@ -16,6 +19,7 @@ const BUILD = [
   "build-spu-summary.mjs",
   "build-videos.mjs",
   "build-tasks.mjs",
+  "build-pages.mjs",
 ];
 
 const beRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
