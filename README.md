@@ -2,6 +2,39 @@
 
 Backend NestJS cho **fb-traffic** (repo Next: `../NCPTSP/ncptsp`).
 
+## Auth (Phase 4)
+
+User đăng nhập **Supabase Auth trên Next** — Nest không cấp JWT, không Prisma/bcrypt.
+
+```text
+src/auth/
+  auth.module.ts
+  controllers/     me
+  services/        JWT verify + core.profiles
+  guards/          SupabaseAuthGuard, RolesGuard
+  decorators/      @CurrentUser()
+  interfaces/      CurrentUser, AuthenticatedRequest
+  constants/       roles, access-matrix
+  rules/           canApprove, isRndEditor, canSeeProfit
+  utils/           Bearer / sb-*-auth-token
+```
+
+- `GET /api/me` — mọi user `core.profiles.is_active` (mirror `requireUser()` / `requireActionUser()` không truyền roles)
+- `GET /api/me/admin` — chỉ `admin` (probe `requireActionUser(["admin"])`)
+- Header: `Authorization: Bearer <Supabase access_token>` (cookie `sb-*-auth-token` cũng được)
+- Sai/thiếu token hoặc tài khoản khoá → **401** `Chưa đăng nhập`
+- Sai vai trò → **403** `Bạn không có quyền thực hiện thao tác này`
+- `GET /api/health` và `/api/cron/*` không cần user JWT (cron vẫn `Bearer CRON_SECRET`)
+- Swagger (non-prod): http://localhost:3001/api/docs — Authorize bằng access token
+
+```bash
+# Lấy access_token từ phiên Next / Supabase, rồi:
+curl -H "Authorization: Bearer $ACCESS_TOKEN" http://localhost:3001/api/me
+curl -H "Authorization: Bearer $ACCESS_TOKEN" http://localhost:3001/api/me/admin
+```
+
+Ma trận roles: `src/auth/constants/access-matrix.ts` (cùng mảng roles với Next). Predicate `canApprove` / `isRndEditor` / `canSeeProfit` ở `src/auth/rules/session.rules.ts` — dùng trong service, không nhét vào `RolesGuard`.
+
 ## Worker cron (Phase 1–3.5)
 
 - `GET /api/health` — health check
@@ -67,3 +100,10 @@ Không bật lại Vercel `crons` khi GitHub vẫn chạy.
 ## Port
 
 Mặc định **3001** (Next dev thường 3000).
+
+## Test
+
+```bash
+pnpm test
+pnpm test:e2e
+```

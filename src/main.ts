@@ -43,9 +43,19 @@ async function bootstrap(): Promise<void> {
   if (nodeEnv !== 'production') {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('NCPTSP API')
-      .setDescription('Backend worker + REST cho fb-traffic (ncptsp)')
+      .setDescription(
+        'Backend worker + REST cho fb-traffic (ncptsp). Auth: Supabase access_token (Bearer). Cron: Bearer CRON_SECRET.',
+      )
       .setVersion('0.1.0')
-      .addBearerAuth()
+      .addBearerAuth(
+        {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'Supabase Auth access_token (not CRON_SECRET)',
+        },
+        'bearer',
+      )
       .build();
     const document = SwaggerModule.createDocument(app, swaggerConfig);
     SwaggerModule.setup('api/docs', app, document);

@@ -1,32 +1,49 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { App } from 'supertest/types';
+import type { App } from 'supertest/types';
 
-import { AppModule } from './../src/app.module';
-import { PrismaService } from './../src/prisma/prisma.service';
+import { AppModule } from '../src/app.module';
+import { AuthService } from '../src/auth/services/auth.service';
+import type { CurrentUser } from '../src/auth/interfaces/current-user.interface';
 
-describe('Health (e2e)', () => {
-  let app: INestApplication<App>;
+const adminUser: CurrentUser = {
+  id: 'u-admin',
+  email: 'admin@ncptsp.local',
+  full_name: 'Admin',
+  role: 'admin',
+  team_id: null,
+  is_team_lead: false,
+  team2_id: null,
+};
+
+const mediaUser: CurrentUser = {
+  ...adminUser,
+  id: 'u-media',
+  email: 'media@ncptsp.local',
+  full_name: 'Media',
+  role: 'media',
+};
+
+function errorMessage(body: unknown): string {
+  if (!body || typeof body !== 'object' || !('message' in body)) return '';
+  return typeof body.message === 'string' ? body.message : '';
+}
+
+describe('Phase 4 auth (e2e)', () => {
+  let app: INestApplication;
+  let server: App;
 
   beforeAll(async () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     })
-      .overrideProvider(PrismaService)
+      .overrideProvider(AuthService)
       .useValue({
-        onModuleInit: jest.fn(),
-        onModuleDestroy: jest.fn(),
-        $connect: jest.fn(),
-        $disconnect: jest.fn(),
-        // AuthService / ProductService seed on boot (SEED_DEMO=true locally)
-        user: {
-          count: jest.fn().mockResolvedValue(1),
-          findUnique: jest.fn().mockResolvedValue({ id: 'seeded' }),
-        },
-        product: {
-          count: jest.fn().mockResolvedValue(1),
-          updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+        userFromAccessToken: (token: string): Promise<CurrentUser | null> => {
+          if (token === 'admin-token') return Promise.resolve(adminUser);
+          if (token === 'media-token') return Promise.resolve(mediaUser);
+          return Promise.resolve(null);
         },
       })
       .compile();
@@ -41,16 +58,61 @@ describe('Health (e2e)', () => {
       }),
     );
     await app.init();
+    server = app.getHttpServer() as App;
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it('/api/health (GET)', () => {
-    return request(app.getHttpServer())
+  it('GET /api/health is public', () => {
+    return request(server)
       .get('/api/health')
       .expect(200)
       .expect({ status: 'ok' });
+  });
+
+  it('GET /api/me without token → 401', () => {
+    return request(server)
+      .get('/api/me')
+      .expect(401)
+      .expect((res) => {
+        expect(errorMessage(res.body)).toBe('Chưa đăng nhập');
+      });
+  });
+
+  it('GET /api/me with junk token → 401', () => {
+    return request(server)
+      .get('/api/me')
+      .set('Authorization', 'Bearer junk')
+      .expect(401);
+  });
+
+  it('GET /api/me with valid token → current user', () => {
+    return request(server)
+      .get('/api/me')
+      .set('Authorization', 'Bearer admin-token')
+      .expect(200)
+      .expect(adminUser);
+  });
+
+  it('GET /api/me/admin as media → 403', () => {
+    return request(server)
+      .get('/api/me/admin')
+      .set('Authorization', 'Bearer media-token')
+      .expect(403)
+      .expect((res) => {
+        expect(errorMessage(res.body)).toBe(
+          'Bạn không có quyền thực hiện thao tác này',
+        );
+      });
+  });
+
+  it('GET /api/me/admin as admin → 200', () => {
+    return request(server)
+      .get('/api/me/admin')
+      .set('Authorization', 'Bearer admin-token')
+      .expect(200)
+      .expect(adminUser);
   });
 });
