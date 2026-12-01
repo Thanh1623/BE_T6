@@ -82,6 +82,35 @@ Hoặc mở `/spu?check=2` / `/kpi?check=2` / `/team?check=2` khi đã đăng nh
 
 **DoD Phase 6:** 3 GET BFF + 3 flag + 3 script parity ≥ 2 vai trò. GET không ghi. Cron / tasks không đổi.
 
+## Page BFF (Phase 7 — QLHN + R&D)
+
+Cùng pattern Phase 6: 1 GET / trang (workspace: 8 bảng dùng chung `buildWorkspace`), mutation + cron không đổi. Flag mặc định **tắt**. QLHN: admin hoặc trưởng nhóm (team mình); giá vốn chỉ admin (`canSeeProfit`). Qlydonhang lỗi → `qldh: null`.
+
+| Trang | Nest | Roles | Flag |
+|---|---|---|---|
+| `/qlhn` | `GET /api/qlhn` | admin / team-lead (service) | `USE_NEST_QLHN=1` |
+| `/rnd/stats` | `GET /api/rnd/stats` | admin, rnd | `USE_NEST_RND_STATS=1` |
+| `/rnd/test-codes` | `GET /api/rnd/test-codes` | admin, rnd, media | `USE_NEST_RND_TEST_CODES=1` |
+| `/rnd/settings` | `GET /api/rnd/settings` | admin, rnd | `USE_NEST_RND_SETTINGS=1` |
+| `/rnd/new` | `GET /api/rnd/new` | admin, rnd | `USE_NEST_RND_NEW=1` |
+| `/rnd-library` | `GET /api/rnd-library` | admin, rnd, media | `USE_NEST_RND_LIBRARY=1` |
+| `/sample-push` | `GET /api/sample-push` | mọi user active (`canSeeHandoff`) | `USE_NEST_SAMPLE_PUSH=1` |
+| `/sample-push/overview` | `GET /api/sample-push/overview` | admin | `USE_NEST_SAMPLE_PUSH_OVERVIEW=1` |
+| `/rnd` workspace + `/api/rnd/workspace` | `GET /api/rnd/workspace` | mọi user (`wsKeysFor`) | `USE_NEST_RND_WORKSPACE=1` |
+| `/rnd/dashboard` | `GET /api/rnd/dashboard` | mọi user | `USE_NEST_RND_DASHBOARD=1` |
+| `/rnd/milestone` | `GET /api/rnd/milestone` | mọi user | `USE_NEST_RND_MILESTONE=1` |
+| `/rnd/kanban` | `GET /api/rnd/kanban` | admin, rnd, design3d | `USE_NEST_RND_KANBAN=1` |
+| `/rnd/[id]` | `GET /api/rnd/detail?id=` | mọi user | `USE_NEST_RND_DETAIL=1` |
+
+```bash
+# từ ncptsp, Nest đang chạy :3001
+pnpm run phase7:parity
+```
+
+Hoặc `?check=2` trên từng trang. Prod bật **từng** flag khi script `ok`. `GET /api/rnd/source` (ghi) để Phase 8.
+
+**DoD Phase 7:** GET BFF qlhn + rnd submodules + flag mặc định tắt + parity. GET không ghi. Nghiệp vụ Sapo / QLHN / R&D giữ nguyên.
+
 ## Worker cron (Phase 1–3.5)
 
 - `GET /api/health` — health check

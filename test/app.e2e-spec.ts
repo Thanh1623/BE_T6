@@ -12,6 +12,14 @@ import { SpuService } from '../src/ncptsp/spu/spu.service';
 import type { SpuPagePayload } from '../src/ncptsp/spu/spu.types';
 import { TasksService } from '../src/ncptsp/tasks/tasks.service';
 import type { TasksPayload } from '../src/ncptsp/tasks/tasks.types';
+import { QlhnService } from '../src/ncptsp/qlhn/qlhn.service';
+import type { QlhnPagePayload } from '../src/ncptsp/qlhn/qlhn.types';
+import { RndLibraryService } from '../src/ncptsp/rnd-library/rnd-library.service';
+import type { RndLibraryPagePayload } from '../src/ncptsp/rnd-library/rnd-library.types';
+import { RndService } from '../src/ncptsp/rnd/rnd.service';
+import type { RndPagePayload } from '../src/ncptsp/rnd/rnd.types';
+import { SamplePushService } from '../src/ncptsp/sample-push/sample-push.service';
+import type { SamplePushPagePayload } from '../src/ncptsp/sample-push/sample-push.types';
 import { TeamService } from '../src/ncptsp/team/team.service';
 import type { TeamPagePayload } from '../src/ncptsp/team/team.types';
 
@@ -37,6 +45,10 @@ const emptyQueue: TasksPayload = { groups: [], total: 0 };
 const emptySpu: SpuPagePayload = { q: '' };
 const emptyKpi: KpiPagePayload = { tab: 'data' };
 const emptyTeam: TeamPagePayload = { tab: 'pages' };
+const emptyQlhn: QlhnPagePayload = { empty: true };
+const emptyRnd: RndPagePayload = { view: 'overview' };
+const emptyLibrary: RndLibraryPagePayload = { empty: true };
+const emptyPush: SamplePushPagePayload = { current: 'pending' };
 
 function errorMessage(body: unknown): string {
   if (!body || typeof body !== 'object' || !('message' in body)) return '';
@@ -74,6 +86,34 @@ describe('Phase 4 auth (e2e)', () => {
       .overrideProvider(TeamService)
       .useValue({
         pageFor: (): Promise<TeamPagePayload> => Promise.resolve(emptyTeam),
+      })
+      .overrideProvider(QlhnService)
+      .useValue({
+        pageFor: (): Promise<QlhnPagePayload> => Promise.resolve(emptyQlhn),
+      })
+      .overrideProvider(RndService)
+      .useValue({
+        statsFor: (): Promise<RndPagePayload> => Promise.resolve(emptyRnd),
+        testCodesFor: (): Promise<RndPagePayload> => Promise.resolve(emptyRnd),
+        settingsFor: (): Promise<RndPagePayload> => Promise.resolve(emptyRnd),
+        newFor: (): Promise<RndPagePayload> => Promise.resolve(emptyRnd),
+        workspaceFor: (): Promise<RndPagePayload> => Promise.resolve(emptyRnd),
+        dashboardFor: (): Promise<RndPagePayload> => Promise.resolve(emptyRnd),
+        milestoneFor: (): Promise<RndPagePayload> => Promise.resolve(emptyRnd),
+        kanbanFor: (): Promise<RndPagePayload> => Promise.resolve(emptyRnd),
+        detailFor: (): Promise<RndPagePayload> => Promise.resolve(emptyRnd),
+      })
+      .overrideProvider(RndLibraryService)
+      .useValue({
+        pageFor: (): Promise<RndLibraryPagePayload> =>
+          Promise.resolve(emptyLibrary),
+      })
+      .overrideProvider(SamplePushService)
+      .useValue({
+        pageFor: (): Promise<SamplePushPagePayload> =>
+          Promise.resolve(emptyPush),
+        overviewFor: (): Promise<SamplePushPagePayload> =>
+          Promise.resolve(emptyPush),
       })
       .compile();
 
@@ -207,5 +247,115 @@ describe('Phase 4 auth (e2e)', () => {
       .set('Authorization', 'Bearer admin-token')
       .expect(200)
       .expect(emptyTeam);
+  });
+
+  it('GET /api/qlhn without token → 401', () => {
+    return request(server).get('/api/qlhn').expect(401);
+  });
+
+  it('GET /api/qlhn as admin → 200', () => {
+    return request(server)
+      .get('/api/qlhn')
+      .set('Authorization', 'Bearer admin-token')
+      .expect(200)
+      .expect(emptyQlhn);
+  });
+
+  it('GET /api/rnd/stats as media → 403', () => {
+    return request(server)
+      .get('/api/rnd/stats')
+      .set('Authorization', 'Bearer media-token')
+      .expect(403);
+  });
+
+  it('GET /api/rnd/dashboard as media → 200', () => {
+    return request(server)
+      .get('/api/rnd/dashboard')
+      .set('Authorization', 'Bearer media-token')
+      .expect(200)
+      .expect(emptyRnd);
+  });
+
+  it('GET /api/rnd-library as media → 200', () => {
+    return request(server)
+      .get('/api/rnd-library')
+      .set('Authorization', 'Bearer media-token')
+      .expect(200)
+      .expect(emptyLibrary);
+  });
+
+  it('GET /api/sample-push/overview as media → 403', () => {
+    return request(server)
+      .get('/api/sample-push/overview')
+      .set('Authorization', 'Bearer media-token')
+      .expect(403);
+  });
+
+  it('GET /api/sample-push as media → 200', () => {
+    return request(server)
+      .get('/api/sample-push')
+      .set('Authorization', 'Bearer media-token')
+      .expect(200)
+      .expect(emptyPush);
+  });
+
+  it('GET /api/rnd/kanban as media → 403', () => {
+    return request(server)
+      .get('/api/rnd/kanban')
+      .set('Authorization', 'Bearer media-token')
+      .expect(403);
+  });
+
+  it('GET /api/rnd/new as media → 403', () => {
+    return request(server)
+      .get('/api/rnd/new')
+      .set('Authorization', 'Bearer media-token')
+      .expect(403);
+  });
+
+  it('GET /api/rnd/settings as media → 403', () => {
+    return request(server)
+      .get('/api/rnd/settings')
+      .set('Authorization', 'Bearer media-token')
+      .expect(403);
+  });
+
+  it('GET /api/rnd/test-codes as media → 200', () => {
+    return request(server)
+      .get('/api/rnd/test-codes')
+      .set('Authorization', 'Bearer media-token')
+      .expect(200)
+      .expect(emptyRnd);
+  });
+
+  it('GET /api/rnd/workspace as media → 200', () => {
+    return request(server)
+      .get('/api/rnd/workspace')
+      .set('Authorization', 'Bearer media-token')
+      .expect(200)
+      .expect(emptyRnd);
+  });
+
+  it('GET /api/rnd/milestone as media → 200', () => {
+    return request(server)
+      .get('/api/rnd/milestone')
+      .set('Authorization', 'Bearer media-token')
+      .expect(200)
+      .expect(emptyRnd);
+  });
+
+  it('GET /api/rnd/detail as media → 200', () => {
+    return request(server)
+      .get('/api/rnd/detail')
+      .set('Authorization', 'Bearer media-token')
+      .expect(200)
+      .expect(emptyRnd);
+  });
+
+  it('GET /api/qlhn unknown query → 400', () => {
+    return request(server)
+      .get('/api/qlhn?foo=1')
+      .set('Authorization', 'Bearer admin-token')
+      .expect(400);
   });
 });

@@ -6,6 +6,14 @@ import { CronSyncController } from './cron/cron-sync.controller';
 import { CronVideosController } from './cron/cron-videos.controller';
 import { KpiController } from './kpi/kpi.controller';
 import { KpiService } from './kpi/kpi.service';
+import { QlhnController } from './qlhn/qlhn.controller';
+import { QlhnService } from './qlhn/qlhn.service';
+import { RndLibraryController } from './rnd-library/rnd-library.controller';
+import { RndLibraryService } from './rnd-library/rnd-library.service';
+import { RndController } from './rnd/rnd.controller';
+import { RndService } from './rnd/rnd.service';
+import { SamplePushController } from './sample-push/sample-push.controller';
+import { SamplePushService } from './sample-push/sample-push.service';
 import { SpuController } from './spu/spu.controller';
 import { SpuService } from './spu/spu.service';
 import { TasksController } from './tasks/tasks.controller';
@@ -22,7 +30,21 @@ import { TeamService } from './team/team.service';
     SpuController,
     KpiController,
     TeamController,
+    QlhnController,
+    RndController,
+    RndLibraryController,
+    SamplePushController,
   ],
-  providers: [CronSecretGuard, TasksService, SpuService, KpiService, TeamService],
+  providers: [
+    CronSecretGuard,
+    TasksService,
+    SpuService,
+    KpiService,
+    TeamService,
+    QlhnService,
+    RndService,
+    RndLibraryService,
+    SamplePushService,
+  ],
 })
 export class NcptspModule {}
