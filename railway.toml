@@ -1,4 +1,11 @@
+[build]
+builder = "NIXPACKS"
+buildCommand = "pnpm run build"
+
 [deploy]
+# Default `pnpm start` = nest CLI (devDep) — dies after prune. Health probe is /api/health not /.
+startCommand = "node dist/main.js"
 healthcheckPath = "/api/health"
-healthcheckTimeout = 60
+healthcheckTimeout = 120
 restartPolicyType = "ON_FAILURE"
+
