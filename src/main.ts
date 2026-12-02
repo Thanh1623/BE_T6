@@ -67,9 +67,9 @@ async function bootstrap(): Promise<void> {
     SwaggerModule.setup('api/docs', app, document);
   }
 
-  const port = configService.get<number>('PORT', 3001);
-  await app.listen(port);
-  new Logger('Bootstrap').log(`ncptsp-api listening on port ${port}`);
+  const port = Number(configService.get('PORT') ?? 3001);
+  await app.listen(port, '0.0.0.0');
+  new Logger('Bootstrap').log(`ncptsp-api listening on 0.0.0.0:${port}`);
 }
 
 void bootstrap();
