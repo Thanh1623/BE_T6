@@ -142,6 +142,22 @@ pnpm run phase8:parity
 
 **DoD Phase 8:** Nest có GET còn lại + POST mut; Next khi flag on không gọi `sb.*` / `supabaseAdmin()`; `GET /api/rnd/source` ghi trên Nest; prod có thể xoá service-role khỏi Next sau `USE_NEST_ALL=1`.
 
+## Next thin (Phase 9)
+
+Next là **cookie shell**: RSC `nestOrLocal` / action `viaNest` / grid `/api/rnd/workspace`. `USE_NEST_ALL=1` → không chạy `local*Page` hay `sb.*` trên request (kể cả `?check=2`). Giữ `src/lib` cho rollback + bundle `@ncptsp/core`.
+
+**Giữ trên Next:** cookie login/logout/`proxy.ts`, `changeOwnPassword`, `signOutEverywhere`, `POST /api/internal/revalidate`, TikTok OAuth redirect (ghi Nest). Không SPA / Vite.
+
+```bash
+# Next .env.local
+NEST_API_URL=http://localhost:3001
+USE_NEST_ALL=1
+```
+
+`?check=2` khi ALL → `{ ok: true, via: "nest-all" }` (không so local). Parity script Phase 6–8 vẫn dùng khi **tắt** ALL.
+
+**DoD Phase 9:** `USE_NEST_ALL=1` thì request Next không fallback DB; URL trang không đổi; cron Phase 1–3.5 không đổi. Rollback: tắt `USE_NEST_ALL`. SPA `/tasks` không thuộc phase này.
+
 ## Worker cron (Phase 1–3.5)
 
 - `GET /api/health` — health check
