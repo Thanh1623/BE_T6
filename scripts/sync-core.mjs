@@ -12,6 +12,12 @@ const FILES = [
   "spu-bundle.cjs",
   "kpi-bundle.cjs",
   "team-bundle.cjs",
+  "qlhn-bundle.cjs",
+  "rnd-bundle.cjs",
+  "rnd-library-bundle.cjs",
+  "sample-push-bundle.cjs",
+  "extra-pages-bundle.cjs",
+  "mut-bundle.cjs",
 ];
 const BUILD = [
   "build.mjs",

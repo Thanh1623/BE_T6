@@ -20,6 +20,8 @@ import { RndService } from '../src/ncptsp/rnd/rnd.service';
 import type { RndPagePayload } from '../src/ncptsp/rnd/rnd.types';
 import { SamplePushService } from '../src/ncptsp/sample-push/sample-push.service';
 import type { SamplePushPagePayload } from '../src/ncptsp/sample-push/sample-push.types';
+import { ExtraPagesService } from '../src/ncptsp/extra-pages/extra-pages.service';
+import { MutService } from '../src/ncptsp/mut/mut.service';
 import { TeamService } from '../src/ncptsp/team/team.service';
 import type { TeamPagePayload } from '../src/ncptsp/team/team.types';
 
@@ -114,6 +116,25 @@ describe('Phase 4 auth (e2e)', () => {
           Promise.resolve(emptyPush),
         overviewFor: (): Promise<SamplePushPagePayload> =>
           Promise.resolve(emptyPush),
+      })
+      .overrideProvider(ExtraPagesService)
+      .useValue({
+        postsFor: () => Promise.resolve({ posts: [] }),
+        usersFor: () => Promise.resolve({ users: [] }),
+        accountFor: () => Promise.resolve({ fullName: 'Admin' }),
+        shellFor: () => Promise.resolve({ badges: { tasks: 0, saobien: 0 } }),
+        rndTabsFor: () => Promise.resolve({ counts: {} }),
+        registerTeamsFor: () => Promise.resolve({ teams: [] }),
+        metaAdminFor: () => Promise.resolve({ channels: [] }),
+        testResultsFor: () => Promise.resolve({ allEvals: [] }),
+        sourceFor: () => Promise.resolve({ url: 'https://x.example' }),
+        breakdownFor: () => Promise.resolve([]),
+        saveTiktok: () => Promise.resolve({ ok: true, name: 'tt' }),
+        setup: () => Promise.resolve({ accounts: [] }),
+      })
+      .overrideProvider(MutService)
+      .useValue({
+        run: () => Promise.resolve({ $ok: true }),
       })
       .compile();
 
@@ -357,5 +378,48 @@ describe('Phase 4 auth (e2e)', () => {
       .get('/api/qlhn?foo=1')
       .set('Authorization', 'Bearer admin-token')
       .expect(400);
+  });
+
+  it('GET /api/posts as media → 200', () => {
+    return request(server)
+      .get('/api/posts')
+      .set('Authorization', 'Bearer media-token')
+      .expect(200)
+      .expect({ posts: [] });
+  });
+
+  it('GET /api/users as media → 403', () => {
+    return request(server)
+      .get('/api/users')
+      .set('Authorization', 'Bearer media-token')
+      .expect(403);
+  });
+
+  it('GET /api/users as admin → 200', () => {
+    return request(server)
+      .get('/api/users')
+      .set('Authorization', 'Bearer admin-token')
+      .expect(200)
+      .expect({ users: [] });
+  });
+
+  it('GET /api/me/gate without token → 401', () => {
+    return request(server).get('/api/me/gate').expect(401);
+  });
+
+  it('POST /api/mut/grid/saveGridPrefs as media → 200', () => {
+    return request(server)
+      .post('/api/mut/GRID_PREFS/saveGridPrefs')
+      .set('Authorization', 'Bearer media-token')
+      .send({ args: ['grid'] })
+      .expect(200)
+      .expect({ $ok: true });
+  });
+
+  it('GET /api/register/teams is public', () => {
+    return request(server)
+      .get('/api/register/teams')
+      .expect(200)
+      .expect({ teams: [] });
   });
 });

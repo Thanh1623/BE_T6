@@ -107,9 +107,40 @@ Cùng pattern Phase 6: 1 GET / trang (workspace: 8 bảng dùng chung `buildWork
 pnpm run phase7:parity
 ```
 
-Hoặc `?check=2` trên từng trang. Prod bật **từng** flag khi script `ok`. `GET /api/rnd/source` (ghi) để Phase 8.
+Hoặc `?check=2` trên từng trang. Prod bật **từng** flag khi script `ok`.
 
 **DoD Phase 7:** GET BFF qlhn + rnd submodules + flag mặc định tắt + parity. GET không ghi. Nghiệp vụ Sapo / QLHN / R&D giữ nguyên.
+
+## Page BFF + mutations (Phase 8)
+
+GET còn lại + mọi server action (trừ cookie login) chạy trên Nest. Flag mặc định **tắt**. `USE_NEST_ALL=1` trên Next = cắt service-role: Next không còn `supabaseAdmin()`.
+
+| Bề mặt | Nest | Flag |
+|---|---|---|
+| `getCurrentUser` / login gate | `GET /api/me`, `GET /api/me/gate` | `USE_NEST_ME=1` |
+| Dash layout | `GET /api/shell` | `USE_NEST_SHELL=1` |
+| `/posts` | `GET /api/posts` | `USE_NEST_POSTS=1` |
+| `/users` | `GET /api/users` | `USE_NEST_USERS=1` |
+| `/account` | `GET /api/account` | `USE_NEST_ACCOUNT=1` |
+| `/rnd` tabs | `GET /api/rnd/tabs` | `USE_NEST_RND_TABS=1` |
+| Lấy source | `GET /api/rnd/source?product=` (ghi log) | `USE_NEST_RND_SOURCE=1` |
+| TestResults DB | `GET /api/rnd/test-results` | (theo `USE_NEST_RND_DASHBOARD`) |
+| MetaAdmin | `GET /api/team/meta-admin` | (theo `USE_NEST_TEAM`) |
+| `/register` teams + tạo user | `GET /api/register/teams`, `POST /api/register` | `USE_NEST_REGISTER=1` |
+| Server actions | `POST /api/mut/:module/:op` | `USE_NEST_MUT=1` hoặc `USE_NEST_MUT_<MODULE>=1` |
+| TikTok DB write | `POST /api/tiktok/save` | `USE_NEST_TIKTOK=1` |
+| Setup pages | `POST /api/setup` (CRON_SECRET) | `USE_NEST_SETUP=1` |
+
+**Giữ trên Next:** cookie login/logout, `changeOwnPassword`, `signOutEverywhere`, `POST /api/internal/revalidate`, TikTok OAuth redirect (ghi DB trên Nest).
+
+```bash
+# từ ncptsp, Nest :3001
+pnpm run phase8:parity
+```
+
+**Cutover prod:** bật `USE_NEST_ALL=1` trên Vercel Next → xoá `SUPABASE_SECRET_KEY` và `ORDERS_SUPABASE_SECRET_KEY` khỏi env Next. Nest vẫn giữ secret. Rollback: tắt `USE_NEST_ALL`, gắn lại secret.
+
+**DoD Phase 8:** Nest có GET còn lại + POST mut; Next khi flag on không gọi `sb.*` / `supabaseAdmin()`; `GET /api/rnd/source` ghi trên Nest; prod có thể xoá service-role khỏi Next sau `USE_NEST_ALL=1`.
 
 ## Worker cron (Phase 1–3.5)
 

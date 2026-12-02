@@ -11,10 +11,13 @@ interface ProfileRow {
   full_name: string;
   role: string;
   is_active: boolean | null;
+  approved_at: string | null;
   team_id: string | null;
   is_team_lead: boolean | null;
   team2_id: string | null;
 }
+
+export type MeGateStatus = 'ok' | 'pending' | 'locked';
 
 type SbClient = ReturnType<typeof createClient>;
 
@@ -56,6 +59,29 @@ export class AuthService {
     const profile = await this.loadProfile(uid);
     if (!profile?.is_active) return null;
 
+    return this.toUser(profile);
+  }
+
+  /**
+   * Login gate: verify JWT even when the profile is inactive.
+   * pending = never approved; locked = missing/inactive after approval (or bad token).
+   */
+  async gateFromAccessToken(token: string): Promise<{ status: MeGateStatus }> {
+    const anon = this.anonClient();
+    if (!anon) return { status: 'locked' };
+
+    const { data, error } = await anon.auth.getClaims(token);
+    const uid = data?.claims?.sub;
+    if (error || typeof uid !== 'string' || !uid) return { status: 'locked' };
+
+    const profile = await this.loadProfile(uid);
+    if (!profile) return { status: 'locked' };
+    if (profile.is_active) return { status: 'ok' };
+    if (!profile.approved_at) return { status: 'pending' };
+    return { status: 'locked' };
+  }
+
+  private toUser(profile: ProfileRow): CurrentUser {
     return {
       id: profile.id,
       email: profile.email,
@@ -96,7 +122,7 @@ export class AuthService {
       .schema('core')
       .from('profiles')
       .select(
-        'id, email, full_name, role, is_active, team_id, is_team_lead, team2_id',
+        'id, email, full_name, role, is_active, approved_at, team_id, is_team_lead, team2_id',
       )
       .eq('id', uid)
       .maybeSingle();
@@ -114,6 +140,7 @@ function parseProfile(data: unknown): ProfileRow | null {
     full_name: typeof row.full_name === 'string' ? row.full_name : '',
     role: typeof row.role === 'string' ? row.role : '',
     is_active: row.is_active === true,
+    approved_at: typeof row.approved_at === 'string' ? row.approved_at : null,
     team_id: typeof row.team_id === 'string' ? row.team_id : null,
     is_team_lead: row.is_team_lead === true,
     team2_id: typeof row.team2_id === 'string' ? row.team2_id : null,

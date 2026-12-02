@@ -77,6 +77,9 @@ describe('AuthService', () => {
       }),
     );
     await expect(service.userFromAccessToken('tok')).resolves.toBeNull();
+    await expect(service.gateFromAccessToken('tok')).resolves.toEqual({
+      status: 'pending',
+    });
   });
 
   it('maps an active profile and normalizes saobien', async () => {

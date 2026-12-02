@@ -49,6 +49,8 @@ export class PageQueryDto {
   @IsOptional() @IsString() @ApiPropertyOptional() created?: string;
   @IsOptional() @IsString() @ApiPropertyOptional() age?: string;
   @IsOptional() @IsString() @ApiPropertyOptional() id?: string;
+  @IsOptional() @IsString() @ApiPropertyOptional() sku?: string;
+  @IsOptional() @IsString() @ApiPropertyOptional() minv?: string;
 }
 
 export function pageQuery(dto: PageQueryDto): Record<string, string> {

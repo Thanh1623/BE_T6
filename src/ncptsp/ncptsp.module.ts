@@ -18,6 +18,10 @@ import { SpuController } from './spu/spu.controller';
 import { SpuService } from './spu/spu.service';
 import { TasksController } from './tasks/tasks.controller';
 import { TasksService } from './tasks/tasks.service';
+import { ExtraPagesController } from './extra-pages/extra-pages.controller';
+import { ExtraPagesService } from './extra-pages/extra-pages.service';
+import { MutController } from './mut/mut.controller';
+import { MutService } from './mut/mut.service';
 import { TeamController } from './team/team.controller';
 import { TeamService } from './team/team.service';
 
@@ -34,6 +38,8 @@ import { TeamService } from './team/team.service';
     RndController,
     RndLibraryController,
     SamplePushController,
+    ExtraPagesController,
+    MutController,
   ],
   providers: [
     CronSecretGuard,
@@ -45,6 +51,8 @@ import { TeamService } from './team/team.service';
     RndService,
     RndLibraryService,
     SamplePushService,
+    ExtraPagesService,
+    MutService,
   ],
 })
 export class NcptspModule {}
