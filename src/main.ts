@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -69,7 +69,7 @@ async function bootstrap(): Promise<void> {
 
   const port = configService.get<number>('PORT', 3001);
   await app.listen(port);
-  console.log(`ncptsp-api listening on port ${port}`);
+  new Logger('Bootstrap').log(`ncptsp-api listening on port ${port}`);
 }
 
 void bootstrap();

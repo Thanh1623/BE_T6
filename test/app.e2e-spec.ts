@@ -21,6 +21,7 @@ import type { RndPagePayload } from '../src/ncptsp/rnd/rnd.types';
 import { SamplePushService } from '../src/ncptsp/sample-push/sample-push.service';
 import type { SamplePushPagePayload } from '../src/ncptsp/sample-push/sample-push.types';
 import { ExtraPagesService } from '../src/ncptsp/extra-pages/extra-pages.service';
+import { HealthService } from '../src/health/health.service';
 import { MutService } from '../src/ncptsp/mut/mut.service';
 import { TeamService } from '../src/ncptsp/team/team.service';
 import type { TeamPagePayload } from '../src/ncptsp/team/team.types';
@@ -65,6 +66,10 @@ describe('Phase 4 auth (e2e)', () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     })
+      .overrideProvider(HealthService)
+      .useValue({
+        ready: (): Promise<{ status: 'ok' }> => Promise.resolve({ status: 'ok' }),
+      })
       .overrideProvider(AuthService)
       .useValue({
         userFromAccessToken: (token: string): Promise<CurrentUser | null> => {
@@ -158,6 +163,13 @@ describe('Phase 4 auth (e2e)', () => {
   it('GET /api/health is public', () => {
     return request(server)
       .get('/api/health')
+      .expect(200)
+      .expect({ status: 'ok' });
+  });
+
+  it('GET /api/health/ready is public', () => {
+    return request(server)
+      .get('/api/health/ready')
       .expect(200)
       .expect({ status: 'ok' });
   });

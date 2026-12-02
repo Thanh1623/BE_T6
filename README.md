@@ -24,7 +24,7 @@ src/auth/
 - Header: `Authorization: Bearer <Supabase access_token>` (cookie `sb-*-auth-token` cũng được)
 - Sai/thiếu token hoặc tài khoản khoá → **401** `Chưa đăng nhập`
 - Sai vai trò → **403** `Bạn không có quyền thực hiện thao tác này`
-- `GET /api/health` và `/api/cron/*` không cần user JWT (cron vẫn `Bearer CRON_SECRET`)
+- `GET /api/health`, `GET /api/health/ready` và `/api/cron/*` không cần user JWT (cron vẫn `Bearer CRON_SECRET`)
 - Swagger (non-prod): http://localhost:3001/api/docs — Authorize bằng access token
 
 ```bash
@@ -158,6 +158,21 @@ USE_NEST_ALL=1
 
 **DoD Phase 9:** `USE_NEST_ALL=1` thì request Next không fallback DB; URL trang không đổi; cron Phase 1–3.5 không đổi. Rollback: tắt `USE_NEST_ALL`. SPA `/tasks` không thuộc phase này.
 
+## Dọn + vận hành (Phase 10)
+
+Không xóa `src/lib` / `unstable_cache` (rollback + bundle). Thin: `nestGet` `cache: "no-store"`. Checklist: `ncptsp/docs/CUTOVER.md`. ADR: `ncptsp/docs/ADR-NEST-THIN.md`.
+
+- `GET /api/health` — liveness (không DB)
+- `GET /api/health/ready` — ping `core.sync_runs` (503 nếu DB/env lỗi)
+- Log HTTP `METHOD url status ms` (bỏ `/api/health*`); log cron; 5xx kèm path
+
+```bash
+curl http://localhost:3001/api/health
+curl http://localhost:3001/api/health/ready
+```
+
+**DoD Phase 10:** một cron runner (GitHub → Nest); một REST surface (`USE_NEST_ALL`); Next không còn service-role; giám sát 2 tuần theo CUTOVER. Nâng gói Supabase nếu CPU kẹt — Nest không làm query nhanh hơn.
+
 ## Worker cron (Phase 1–3.5)
 
 - `GET /api/health` — health check
@@ -201,11 +216,13 @@ Sau khi sửa `ncptsp/src/lib` hoặc shim: `cd ncptsp && pnpm run sync:core` r�
 
 ## Cutover prod
 
-1. Deploy Next (webhook `/api/internal/revalidate`; `CRON_ON_WORKER` chưa bật).
-2. Deploy Nest: `APP_URL` = Next, `WORKER_PUBLIC_URL` = Nest public, `CRON_SECRET` giống Vercel.
-3. GitHub secret `WORKER_URL` = Nest (không `/` cuối). Merge workflow.
-4. `workflow_dispatch` sync một lần — 202, sidebar Next cập nhật.
-5. Vercel: `CRON_ON_WORKER=1`. `GET` Next `/api/cron/sync` → 410.
+Checklist đủ: `../NCPTSP/ncptsp/docs/CUTOVER.md` (nếu clone cạnh nhau).
+
+1. Deploy Nest: `APP_URL` = Next, `WORKER_PUBLIC_URL` = Nest public, `CRON_SECRET` giống Vercel.
+2. Deploy Next: `NEST_API_URL` + `USE_NEST_ALL=1` + `CRON_ON_WORKER=1` (webhook `/api/internal/revalidate` giữ).
+3. GitHub secret `WORKER_URL` = Nest (không `/` cuối).
+4. `workflow_dispatch` sync một lần — 202, sidebar Next cập nhật. `GET` Next `/api/cron/sync` → 410.
+5. Xóa `SUPABASE_SECRET_KEY` / `ORDERS_SUPABASE_SECRET_KEY` trên Vercel Next. Nest giữ secret.
 
 `vercel.json` không có `crons` — đừng thêm lại.
 

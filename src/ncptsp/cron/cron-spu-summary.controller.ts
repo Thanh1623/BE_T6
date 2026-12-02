@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   HttpStatus,
+  Logger,
   Req,
   Res,
   UseGuards,
@@ -27,6 +28,8 @@ const handlers = require('@ncptsp/core/spu-summary') as {
 @Public()
 @UseGuards(CronSecretGuard)
 export class CronSpuSummaryController {
+  private readonly logger = new Logger(CronSpuSummaryController.name);
+
   @Get('spu-summary')
   async spuSummary(@Req() req: Request, @Res() res: Response) {
     const params = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`)
@@ -56,7 +59,7 @@ export class CronSpuSummaryController {
       if (!need.yes) {
         return res.json({ skipped: true, reason: need.reason });
       }
-      console.log('[spu-summary] chốt sau đồng bộ — làm mới vì:', need.reason);
+      this.logger.log(`chốt sau đồng bộ — làm mới vì: ${need.reason}`);
     }
     if (params.get('wait') === '1') {
       return res.json(await handlers.refreshSpuSummary());
@@ -65,7 +68,7 @@ export class CronSpuSummaryController {
     void (async () => {
       const r = await handlers.refreshSpuSummary();
       if (!r.ok) {
-        console.error('làm mới bảng tổng hợp SPU lỗi:', r.error);
+        this.logger.error(`làm mới bảng tổng hợp SPU lỗi: ${r.error}`);
       }
     })();
 

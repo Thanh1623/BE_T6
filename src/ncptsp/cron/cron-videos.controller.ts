@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   HttpStatus,
+  Logger,
   Req,
   Res,
   UseGuards,
@@ -21,6 +22,8 @@ const { runApiVideoSync } = require('@ncptsp/core/videos') as {
 @Public()
 @UseGuards(CronSecretGuard)
 export class CronVideosController {
+  private readonly logger = new Logger(CronVideosController.name);
+
   @Get('videos')
   async videos(@Req() req: Request, @Res() res: Response) {
     const wait =
@@ -29,12 +32,20 @@ export class CronVideosController {
         `http://${req.headers.host ?? 'localhost'}`,
       ).searchParams.get('wait') === '1';
 
+    this.logger.log(`videos wait=${wait}`);
     if (wait) {
       return res.json(await runApiVideoSync());
     }
 
     void (async () => {
-      await runApiVideoSync();
+      try {
+        await runApiVideoSync();
+      } catch (e) {
+        this.logger.error(
+          'videos sync lỗi',
+          e instanceof Error ? e.stack : String(e),
+        );
+      }
     })();
 
     return res.status(HttpStatus.ACCEPTED).json({ accepted: true });

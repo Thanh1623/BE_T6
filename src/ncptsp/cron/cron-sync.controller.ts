@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   HttpStatus,
+  Logger,
   Req,
   Res,
   UseGuards,
@@ -24,6 +25,8 @@ const MAX_CHAIN = 6;
 @Public()
 @UseGuards(CronSecretGuard)
 export class CronSyncController {
+  private readonly logger = new Logger(CronSyncController.name);
+
   constructor(private readonly config: ConfigService) {}
 
   @Get('sync')
@@ -40,6 +43,9 @@ export class CronSyncController {
       ...(full && chain === 0 ? { heavy: true as const, minAgeMin: 0 } : {}),
     };
 
+    this.logger.log(
+      `sync chain=${chain} days=${days} postDays=${postDays} full=${full} wait=${params.get('wait') === '1'}`,
+    );
     if (params.get('wait') === '1') {
       const results = await syncAll(opts);
       return res.status(HttpStatus.OK).json({ days, postDays, results });
@@ -58,7 +64,10 @@ export class CronSyncController {
           },
         });
       } catch (e) {
-        console.error('sync batch lỗi', e);
+        this.logger.error(
+          'sync batch lỗi',
+          e instanceof Error ? e.stack : String(e),
+        );
         return;
       }
       if (left > 0 && chain < MAX_CHAIN) {
@@ -74,7 +83,10 @@ export class CronSyncController {
             signal: AbortSignal.timeout(20_000),
           });
         } catch (e) {
-          console.error('không nối được lô kế tiếp', e);
+          this.logger.error(
+            'không nối được lô kế tiếp',
+            e instanceof Error ? e.stack : String(e),
+          );
         }
       }
     })();
