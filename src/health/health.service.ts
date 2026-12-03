@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient } from '@supabase/supabase-js';
 
+import { schemaOf } from '../common/db-schema';
+
 export type ReadyResult =
   | { status: 'ok' }
   | { status: 'error'; db: string };
@@ -30,7 +32,7 @@ export class HealthService {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { error } = await (client as unknown as CorePing)
-      .schema('core')
+      .schema(schemaOf('core'))
       .from('sync_runs')
       .select('id')
       .limit(1);

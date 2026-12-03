@@ -5,7 +5,7 @@ import { corePage } from '../core-page';
 import type { QlhnPagePayload } from './qlhn.types';
 
 const load = corePage<QlhnPagePayload>('qlhn', 'localQlhnPage');
-const loadLines = corePage<unknown[]>('qlhn', 'localQlhnLines');
+const loadLines = corePage<unknown>('qlhn', 'localQlhnLinesView');
 
 const PAGE_TTL_MS = 21_600_000;
 const PAGE_MAX = 40;

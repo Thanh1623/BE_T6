@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient } from '@supabase/supabase-js';
 
+import { schemaOf } from '../../common/db-schema';
 import { normalizeRole } from '../constants/roles';
 import type { CurrentUser } from '../interfaces/current-user.interface';
 
@@ -119,7 +120,7 @@ export class AuthService {
     const admin = this.adminClient();
     if (!admin) return null;
     const { data } = await (admin as unknown as CoreDb)
-      .schema('core')
+      .schema(schemaOf('core'))
       .from('profiles')
       .select(
         'id, email, full_name, role, is_active, approved_at, team_id, is_team_lead, team2_id',
