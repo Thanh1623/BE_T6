@@ -97,6 +97,8 @@ describe('Phase 4 auth (e2e)', () => {
       .overrideProvider(QlhnService)
       .useValue({
         pageFor: (): Promise<QlhnPagePayload> => Promise.resolve(emptyQlhn),
+        linesFor: (): Promise<unknown[]> => Promise.resolve([]),
+        warmFor: (): Promise<{ ok: true }> => Promise.resolve({ ok: true }),
       })
       .overrideProvider(RndService)
       .useValue({
@@ -294,6 +296,22 @@ describe('Phase 4 auth (e2e)', () => {
       .expect(emptyQlhn);
   });
 
+  it('GET /api/qlhn/lines as admin → 200', () => {
+    return request(server)
+      .get('/api/qlhn/lines')
+      .set('Authorization', 'Bearer admin-token')
+      .expect(200)
+      .expect([]);
+  });
+
+  it('GET /api/qlhn/warm as admin → 200', () => {
+    return request(server)
+      .get('/api/qlhn/warm')
+      .set('Authorization', 'Bearer admin-token')
+      .expect(200)
+      .expect({ ok: true });
+  });
+
   it('GET /api/rnd/stats as media → 403', () => {
     return request(server)
       .get('/api/rnd/stats')
@@ -390,6 +408,10 @@ describe('Phase 4 auth (e2e)', () => {
       .get('/api/qlhn?foo=1')
       .set('Authorization', 'Bearer admin-token')
       .expect(400);
+  });
+
+  it('GET /api/qlhn/lines without token → 401', () => {
+    return request(server).get('/api/qlhn/lines').expect(401);
   });
 
   it('GET /api/posts as media → 200', () => {

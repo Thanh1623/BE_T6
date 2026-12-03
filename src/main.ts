@@ -11,6 +11,17 @@ import { AppModule } from './app.module';
 
 process.env.NCPTSP_WORKER = '1';
 
+const bootLog = new Logger('Bootstrap');
+process.on('unhandledRejection', (reason) => {
+  const detail =
+    reason instanceof Error
+      ? reason.stack ?? reason.message
+      : typeof reason === 'object' && reason
+        ? JSON.stringify(reason)
+        : String(reason);
+  bootLog.error(`Unhandled rejection: ${detail}`);
+});
+
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
