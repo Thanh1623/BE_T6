@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient } from '@supabase/supabase-js';
 import * as bcrypt from 'bcryptjs';
@@ -56,7 +56,10 @@ interface CoreDb {
           column: string,
           value: string,
         ): {
-          maybeSingle(): Promise<{ data: unknown }>;
+          maybeSingle(): Promise<{
+            data: unknown;
+            error: { message: string; code?: string } | null;
+          }>;
         };
       };
       insert(
@@ -74,6 +77,7 @@ interface CoreDb {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   private anon: SbClient | null = null;
   private admin: SbClient | null = null;
 
@@ -262,24 +266,26 @@ export class AuthService {
   ): Promise<RefreshTokenRow | null> {
     const admin = this.adminClient();
     if (!admin) return null;
-    const { data } = await (admin as unknown as CoreDb)
+    const { data, error } = await (admin as unknown as CoreDb)
       .schema(schemaOf('core'))
       .from('auth_refresh_tokens')
       .select('id, user_id, family_id, revoked_at, expires_at')
       .eq('token_hash', hash)
       .maybeSingle();
+    if (error) this.logger.error(`loadRefreshTokenByHash: ${error.message}`);
     return parseRefreshRow(data);
   }
 
   private async loadPasswordHash(userId: string): Promise<string | null> {
     const admin = this.adminClient();
     if (!admin) return null;
-    const { data } = await (admin as unknown as CoreDb)
+    const { data, error } = await (admin as unknown as CoreDb)
       .schema(schemaOf('core'))
       .from('auth_credentials')
       .select('password_hash')
       .eq('user_id', userId)
       .maybeSingle();
+    if (error) this.logger.error(`loadPasswordHash: ${error.message}`);
     if (!data || typeof data !== 'object') return null;
     const hash = (data as Record<string, unknown>).password_hash;
     return typeof hash === 'string' ? hash : null;
@@ -288,17 +294,18 @@ export class AuthService {
   private async touchLastLogin(userId: string): Promise<void> {
     const admin = this.adminClient();
     if (!admin) return;
-    await (admin as unknown as CoreDb)
+    const { error } = await (admin as unknown as CoreDb)
       .schema(schemaOf('core'))
       .from('profiles')
       .update({ last_login_at: new Date().toISOString() })
       .eq('id', userId);
+    if (error) this.logger.error(`touchLastLogin: ${error.message}`);
   }
 
   private async loadProfileByEmail(email: string): Promise<ProfileRow | null> {
     const admin = this.adminClient();
     if (!admin) return null;
-    const { data } = await (admin as unknown as CoreDb)
+    const { data, error } = await (admin as unknown as CoreDb)
       .schema(schemaOf('core'))
       .from('profiles')
       .select(
@@ -306,6 +313,7 @@ export class AuthService {
       )
       .eq('email', email)
       .maybeSingle();
+    if (error) this.logger.error(`loadProfileByEmail: ${error.message}`);
     return parseProfile(data);
   }
 
@@ -348,7 +356,7 @@ export class AuthService {
   private async loadProfile(uid: string): Promise<ProfileRow | null> {
     const admin = this.adminClient();
     if (!admin) return null;
-    const { data } = await (admin as unknown as CoreDb)
+    const { data, error } = await (admin as unknown as CoreDb)
       .schema(schemaOf('core'))
       .from('profiles')
       .select(
@@ -356,6 +364,7 @@ export class AuthService {
       )
       .eq('id', uid)
       .maybeSingle();
+    if (error) this.logger.error(`loadProfile: ${error.message}`);
     return parseProfile(data);
   }
 }
