@@ -17,6 +17,6 @@ import { TokenService } from './services/token.service';
     NestAuthGuard,
     RolesGuard,
   ],
-  exports: [AuthService, TokenService],
+  exports: [AuthService, TokenService, SupabaseAuthGuard, NestAuthGuard],
 })
 export class AuthModule {}
