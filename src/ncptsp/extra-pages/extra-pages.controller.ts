@@ -9,7 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Allow, IsArray, IsOptional } from 'class-validator';
+import { Allow, IsArray, IsInt, IsOptional, IsString, Min } from 'class-validator';
 
 import { ADMIN, SPU_READ } from '../../auth/constants/access-matrix';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
@@ -26,6 +26,20 @@ class MutArgsDto {
   @IsOptional()
   @Allow()
   args?: unknown[];
+}
+
+class VideoIdsDto {
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  ids?: string[];
+}
+
+class VideoFirstDaysDto extends VideoIdsDto {
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  days?: number;
 }
 
 class TiktokSaveDto {
@@ -133,6 +147,28 @@ export class ExtraPagesController {
   @ApiOperation({ summary: 'Sales by channel for an SPU code.' })
   breakdown(@Query() query: PageQueryDto) {
     return this.extra.breakdownFor(query.code ?? '', query.from ?? '', query.to ?? '');
+  }
+
+  @Post('spu/video-details')
+  @HttpCode(200)
+  @Roles(...SPU_READ)
+  @ApiOperation({
+    summary: 'Post title / link / thumb for SPU drawer',
+    description: 'BFF for Next loadVideoDetails when USE_NEST_ALL=1.',
+  })
+  videoDetails(@Body() body: VideoIdsDto) {
+    return this.extra.videoDetailsFor(body.ids ?? []);
+  }
+
+  @Post('spu/video-first-days')
+  @HttpCode(200)
+  @Roles(...SPU_READ)
+  @ApiOperation({
+    summary: 'Views in first N days per video',
+    description: 'BFF for Next loadFirstDays when USE_NEST_ALL=1.',
+  })
+  videoFirstDays(@Body() body: VideoFirstDaysDto) {
+    return this.extra.videoFirstDaysFor(body.ids ?? [], body.days ?? 3);
   }
 
   @Post('tiktok/save')

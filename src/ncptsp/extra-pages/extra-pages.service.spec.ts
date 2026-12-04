@@ -22,6 +22,8 @@ jest.mock('@ncptsp/core/extra-pages', () => ({
   localTestResultsPage: jest.fn(async () => ({ allEvals: [] })),
   takeRndSource: jest.fn(async () => ({ url: 'https://x.example/s' })),
   getSalesByChannel: jest.fn(async () => []),
+  loadVideoDetails: jest.fn(async () => new Map([['v1', { title: 't', url: null, thumb: null }]])),
+  loadFirstDays: jest.fn(async () => new Map()),
   saveTiktokChannel: jest.fn(async () => ({ ok: true, name: 'tt' })),
   metaTokens: jest.fn(() => []),
   setupChannels: jest.fn(),
@@ -40,5 +42,11 @@ describe('ExtraPagesService', () => {
     await expect(
       svc.sourceFor(user, '00000000-0000-4000-8000-000000000001'),
     ).resolves.toEqual({ url: 'https://x.example/s' });
+  });
+
+  it('videoDetailsFor returns a plain object', async () => {
+    await expect(svc.videoDetailsFor(['v1'])).resolves.toEqual({
+      v1: { title: 't', url: null, thumb: null },
+    });
   });
 });

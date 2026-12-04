@@ -15,6 +15,18 @@ type ExtraMod = {
     from: string,
     to: string,
   ) => Promise<unknown>;
+  loadVideoDetails: (
+    ids: string[],
+  ) => Promise<Map<string, { title: string; url: string | null; thumb: string | null }>>;
+  loadFirstDays: (
+    ids: string[],
+    days: number,
+  ) => Promise<
+    Map<
+      string,
+      { views: number; viewers: number; exact: boolean; unknown?: boolean }
+    >
+  >;
   saveTiktokChannel: (user: CurrentUser, input: unknown) => Promise<unknown>;
   setupChannels: (token: string, source: string) => Promise<unknown[]>;
   metaTokens: () => { token: string; source: string }[];
@@ -67,6 +79,16 @@ export class ExtraPagesService {
 
   breakdownFor(code: string, from: string, to: string) {
     return extra().getSalesByChannel(code, from, to);
+  }
+
+  async videoDetailsFor(ids: string[]) {
+    const m = await extra().loadVideoDetails(ids);
+    return Object.fromEntries(m);
+  }
+
+  async videoFirstDaysFor(ids: string[], days: number) {
+    const m = await extra().loadFirstDays(ids, days);
+    return Object.fromEntries(m);
   }
 
   saveTiktok(user: CurrentUser, input: unknown) {
